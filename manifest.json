@@ -1,0 +1,8 @@
+{
+ "manifest_version":3,"name":"Browser Agent · 页面助手","version":"1.0.0","description":"在侧边栏中规划并安全执行页面阅读、导航与普通文本填写。",
+ "minimum_chrome_version":"116","permissions":["sidePanel","activeTab","scripting","storage"],
+ "host_permissions":["https://openrouter.ai/*"],"optional_host_permissions":["https://*/*","http://*/*"],
+ "action":{"default_title":"打开 Browser Agent"},"side_panel":{"default_path":"sidepanel.html"},
+ "background":{"service_worker":"service-worker.js","type":"module"},
+ "content_security_policy":{"extension_pages":"script-src 'self'; object-src 'self'; connect-src https://openrouter.ai"}
+}

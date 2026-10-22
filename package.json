@@ -1,0 +1,6 @@
+{
+  "name": "chrome-browser-agent", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": {"build": "tsc --noEmit && vite build && node scripts/build-extension.mjs", "dev": "vite --host 127.0.0.1", "test": "vitest run", "test:e2e": "tsx tests/e2e/run.ts", "test:live": "tsx tests/e2e/live.ts", "test:faults":"tsx tests/e2e/faults.ts", "test:session":"tsx tests/e2e/session.ts", "test:fresh":"tsx tests/e2e/fresh.ts"},
+  "dependencies": {"react": "^19.2.0", "react-dom": "^19.2.0", "zod": "^3.24.0", "lucide-react": "^0.468.0"},
+  "devDependencies": {"@types/chrome": "^0.0.287", "@types/node": "^24.0.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "@vitejs/plugin-react": "^4.5.0", "vite": "^6.4.0", "typescript": "^5.9.0", "esbuild": "^0.25.0", "vitest": "^3.2.0", "playwright": "^1.56.0", "tsx": "^4.20.0"}
+}

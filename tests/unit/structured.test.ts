@@ -1,0 +1,12 @@
+import {afterEach,it,expect,vi} from 'vitest';import {OpenRouterClient} from '../../src/model/openrouter';import {DEFAULT_CONFIG,emptyUsage} from '../../src/shared/types';
+const schema={type:'object',properties:{ok:{type:'boolean'}},required:['ok'],additionalProperties:false};const messages=[{role:'user' as const,content:'Return JSON'}];
+const info={id:'unit/model',name:'Unit Model',context_length:100000,supported_parameters:['structured_outputs'],pricing:{prompt:'0.0000001',completion:'0.0000001',request:'0'}};
+const cfg={...DEFAULT_CONFIG,consent:true,apiKey:'not-real-unit-key',model:info.id};
+function stub(content:string,finish='stop'){const f=vi.fn().mockImplementation((url:string)=>Promise.resolve(new Response(JSON.stringify(url.endsWith('/models')?{data:[info]}:{choices:[{finish_reason:finish,message:{content}}],usage:{prompt_tokens:10,completion_tokens:10,cost:0.000002}}),{status:200})));vi.stubGlobal('fetch',f);return f;}
+afterEach(()=>vi.unstubAllGlobals());
+it('严格模式使用官方response_format并在本地再验证',async()=>{const f=stub('{"ok":true}');await expect(new OpenRouterClient(cfg).structured(schema,messages)).resolves.toEqual({ok:true});const body=JSON.parse(f.mock.calls[1][1].body);expect(body.response_format.type).toBe('json_schema');expect(body.provider.require_parameters).toBe(true);expect(body.max_completion_tokens).toBe(3072);expect(body.provider.max_price).toBeDefined();});
+it('降级模式仍拒绝额外字段',async()=>{stub('{"ok":true,"script":"alert(1)"}');await expect(new OpenRouterClient({...cfg,mode:'validated'}).structured(schema,messages)).rejects.toMatchObject({code:'INVALID_MODEL_RESPONSE'});});
+it('不从原始文字中提取JSON片段执行',async()=>{stub('Here is JSON: {"ok":true}');await expect(new OpenRouterClient({...cfg,mode:'validated'}).structured(schema,messages)).rejects.toMatchObject({code:'INVALID_MODEL_RESPONSE'});});
+it('超过预算时没有completion请求',async()=>{const f=stub('{"ok":true}');await expect(new OpenRouterClient({...cfg,budgetUSD:0.000000001}).structured(schema,messages)).rejects.toMatchObject({code:'BUDGET_EXCEEDED'});expect(f).toHaveBeenCalledTimes(1);});
+it('达到调用次数上限不再发付费请求',async()=>{stub('{"ok":true}');const usage=emptyUsage();usage.calls=6;await expect(new OpenRouterClient(cfg,usage).structured(schema,messages)).rejects.toMatchObject({code:'CALL_LIMIT_REACHED'});});
+it('输出达到Token上限即使可解析也不执行',async()=>{stub('{"ok":true}','length');await expect(new OpenRouterClient(cfg).structured(schema,messages)).rejects.toMatchObject({code:'OUTPUT_LIMIT'});});

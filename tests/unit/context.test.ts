@@ -1,0 +1,5 @@
+import {it,expect} from 'vitest';import {validateStep} from '../../src/browser/policy';import type {PageSnapshot,Step} from '../../src/shared/types';
+const snap:PageSnapshot={tabId:1,url:'https://example.test/',origin:'https://example.test',title:'Test',text:'Public',documentId:'d',snapshotId:'d:1',version:1,capturedAt:0,truncated:false,elements:[{ref:'a',kind:'link',name:'map()',context:'A',href:'https://example.test/map',visible:true,disabled:false},{ref:'b',kind:'link',name:'map()',context:'B',href:'https://example.test/map',visible:true,disabled:false}]};const step:Step={id:'x',type:'CLICK_LINK',label:'打开方法',expectation:'读取详情',target:{kind:'link',name:'map()',exact:true,href:'https://example.test/map',context:'B'},value:null};
+it('明确语义区域定位唯一目标',()=>expect(()=>validateStep(step,snap)).not.toThrow());
+it('没有区域的同名目标仍拒绝',()=>expect(()=>validateStep({...step,target:{...step.target!,context:null}},snap)).toThrow());
+it('伪装普通名称的危险路由被拒绝',()=>expect(()=>validateStep({...step,target:{...step.target!,href:'https://example.test/delete'}},{...snap,elements:[{...snap.elements[1],href:'https://example.test/delete'}]})).toThrow());

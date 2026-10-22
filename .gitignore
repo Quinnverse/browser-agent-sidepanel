@@ -1,0 +1,9 @@
+node_modules/
+.work/
+.manus/
+.env
+.env.*
+!.env.example
+*.log
+outputs/chrome-agent/
+outputs/*.zip
