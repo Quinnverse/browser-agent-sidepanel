@@ -1,5 +1,7 @@
 # Browser Agent R2 · Chrome 页面助手
 
+作者：Quinnverse · <https://quinnverse.tech>
+
 Chrome MV3 + React + TypeScript + Vite 扩展。用户在真实 Side Panel 输入自然语言，OpenRouter 生成结构化计划；用户确认后，扩展逐步查找、滚动、点击普通同源链接，或在单独预览确认后填写普通文本框。每步重新观察，最终结果必须附最新页面的真实文字依据。
 
 ## 安装构建目录
